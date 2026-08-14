@@ -42,16 +42,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             password: _passwordController.text,
             rememberMe: _rememberMe,
           );
-      await ref
-          .read(authRepositoryProvider)
-          .setBiometricEnabled(_enableBiometric);
+      if (_enableBiometric) {
+        await ref.read(authRepositoryProvider).setBiometricEnabled(true);
+      }
       await setGuestSession(ref, false);
       if (!mounted) return;
       context.go(widget.redirect ?? '/home');
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
+        const SnackBar(
+          content: Text('ایمیل یا رمز عبور اشتباه است.'),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -62,31 +65,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final repo = ref.read(authRepositoryProvider);
     if (!repo.isBiometricEnabled()) return;
 
-    final canCheck = await _localAuth.canCheckBiometrics ||
-        await _localAuth.isDeviceSupported();
-    if (!canCheck) return;
+    try {
+      final canCheck = await _localAuth.canCheckBiometrics ||
+          await _localAuth.isDeviceSupported();
+      if (!canCheck) return;
 
-    final ok = await _localAuth.authenticate(
-      localizedReason: 'برای ورود بیومتریک تأیید کنید',
-      options: const AuthenticationOptions(biometricOnly: true),
-    );
-    if (!ok) return;
+      final ok = await _localAuth.authenticate(
+        localizedReason: 'برای ورود بیومتریک تأیید کنید',
+        options: const AuthenticationOptions(biometricOnly: true),
+      );
+      if (!ok) return;
 
-    final user = await repo.getCurrentUser();
-    if (user == null) {
+      final user = await repo.getCurrentUser();
+      if (user == null) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('نشست ذخیره‌شده یافت نشد. با ایمیل وارد شوید.'),
+          ),
+        );
+        return;
+      }
+
+      await setGuestSession(ref, false);
+      await ref.read(authStateProvider.notifier).restoreSessionAfterBiometric();
+      if (!mounted) return;
+      context.go(widget.redirect ?? '/home');
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('نشست ذخیره‌شده یافت نشد. با ایمیل وارد شوید.'),
+          content: Text('ورود بیومتریک در دسترس نیست. با ایمیل وارد شوید.'),
+          behavior: SnackBarBehavior.floating,
         ),
       );
-      return;
     }
-
-    await setGuestSession(ref, false);
-    await ref.read(authStateProvider.notifier).restoreSessionAfterBiometric();
-    if (!mounted) return;
-    context.go(widget.redirect ?? '/home');
   }
 
   @override
@@ -131,15 +144,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _rememberMe,
-                onChanged: (value) =>
-                    setState(() => _rememberMe = value ?? true),
+                onChanged: _enableBiometric
+                    ? null
+                    : (value) =>
+                        setState(() => _rememberMe = value ?? true),
                 title: const Text('مرا به خاطر بسپار (تا ۱ ماه)'),
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _enableBiometric,
-                onChanged: (value) =>
-                    setState(() => _enableBiometric = value ?? false),
+                onChanged: (value) => setState(() {
+                  _enableBiometric = value ?? false;
+                  if (_enableBiometric) _rememberMe = true;
+                }),
                 title: const Text('فعال‌سازی ورود بیومتریک برای دفعات بعد'),
               ),
               const SizedBox(height: 16),

@@ -8,6 +8,18 @@ extension PersianDigits on String {
     }
     return result;
   }
+
+  String get en {
+    const persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    var result = this;
+    for (var i = 0; i < 10; i++) {
+      result = result
+          .replaceAll(persian[i], '$i')
+          .replaceAll(arabic[i], '$i');
+    }
+    return result;
+  }
 }
 
 extension PersianNum on num {

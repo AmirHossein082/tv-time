@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/utils/persian_digits.dart';
 import '../../providers/providers.dart';
 import '../../shared/widgets/guest_gate.dart';
 
@@ -37,27 +38,27 @@ class StatsScreen extends ConsumerWidget {
         children: [
           _StatCard(
             title: 'فیلم‌های تماشا شده',
-            value: '${stats.watchedMovies}',
+            value: stats.watchedMovies.fa,
             icon: Icons.movie,
           ),
           _StatCard(
             title: 'سریال‌های تماشا شده',
-            value: '${stats.watchedSeries}',
+            value: stats.watchedSeries.fa,
             icon: Icons.tv,
           ),
           _StatCard(
             title: 'قسمت‌های تماشا شده',
-            value: '${stats.watchedEpisodes}',
+            value: stats.watchedEpisodes.fa,
             icon: Icons.play_circle,
           ),
           _StatCard(
             title: 'زمان تقریبی تماشا',
-            value: '${stats.estimatedWatchMinutes} دقیقه',
+            value: '${stats.estimatedWatchMinutes.fa} دقیقه',
             icon: Icons.timer,
           ),
           _StatCard(
             title: 'میانگین امتیازهای ثبت‌شده',
-            value: stats.averageRating.toStringAsFixed(1),
+            value: stats.averageRating.faFixed(1),
             icon: Icons.star,
           ),
           _StatCard(

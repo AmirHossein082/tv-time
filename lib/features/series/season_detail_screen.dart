@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/utils/persian_digits.dart';
 import '../../data/models/user_data_models.dart';
 import '../../providers/media_providers.dart';
 import '../../providers/providers.dart';
@@ -41,7 +42,7 @@ class _SeasonDetailScreenState extends ConsumerState<SeasonDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('فصل ${widget.seasonNumber}'),
+        title: Text('فصل ${widget.seasonNumber.fa}'),
       ),
       body: episodesAsync.when(
         loading: () => const LoadingView(),
@@ -77,7 +78,8 @@ class _SeasonDetailScreenState extends ConsumerState<SeasonDetailScreen> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'قسمت‌های دیده‌شده: $watchedCount / ${episodes.length}',
+                    'قسمت‌های دیده‌شده: ${watchedCount.fa} / '
+                    '${episodes.length.fa}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -113,14 +115,14 @@ class _SeasonDetailScreenState extends ConsumerState<SeasonDetailScreen> {
                           borderRadius: 8,
                         ),
                         title: Text(
-                          'قسمت ${episode.episodeNumber}: ${episode.name}',
+                          'قسمت ${episode.episodeNumber.fa}: ${episode.name}',
                         ),
                         subtitle: Text(
                           [
                             if (episode.airDate != null)
-                              'تاریخ: ${episode.airDate}',
+                              'تاریخ: ${episode.airDate!.fa}',
                             if (episode.runtime != null)
-                              'مدت: ${episode.runtime} دقیقه',
+                              'مدت: ${episode.runtime!.fa} دقیقه',
                             isWatched ? 'وضعیت: مشاهده شده' : 'وضعیت: مشاهده نشده',
                           ].join(' · '),
                           maxLines: 2,

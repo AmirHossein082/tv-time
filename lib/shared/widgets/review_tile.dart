@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/utils/persian_digits.dart';
 import '../../data/models/user_data_models.dart';
 
 class ReviewTile extends StatefulWidget {
@@ -17,7 +18,7 @@ class _ReviewTileState extends State<ReviewTile> {
 
   @override
   Widget build(BuildContext context) {
-    final date = DateFormat('yyyy/MM/dd').format(widget.review.createdAt);
+    final date = DateFormat('yyyy/MM/dd').format(widget.review.createdAt).fa;
     final hidden = widget.review.isSpoiler && !_showSpoiler;
 
     return Card(

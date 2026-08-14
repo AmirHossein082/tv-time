@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/utils/persian_digits.dart';
 import '../../data/models/media_type.dart';
 import '../../data/models/watch_status.dart';
 import '../../providers/providers.dart';
@@ -145,15 +146,15 @@ class ProfileScreen extends ConsumerWidget {
               _InfoTile(label: 'ایمیل', value: user.email),
               _InfoTile(
                 label: 'فیلم‌های تماشا شده',
-                value: '$watchedMovies',
+                value: watchedMovies.fa,
               ),
               _InfoTile(
                 label: 'سریال‌های دنبال‌شده',
-                value: '$followedSeries',
+                value: followedSeries.fa,
               ),
               _InfoTile(
                 label: 'آثار مورد علاقه',
-                value: '${interests.length}',
+                value: interests.length.fa,
               ),
               const SizedBox(height: 16),
               _ProfileActionButton(

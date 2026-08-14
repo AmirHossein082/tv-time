@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/utils/persian_digits.dart';
+
 class StarRating extends StatelessWidget {
   const StarRating({
     super.key,
@@ -51,7 +53,7 @@ class StarDistribution extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
             children: [
-              Text('$stars'),
+              Text(stars.fa),
               const Icon(Icons.star, color: Colors.amber, size: 16),
               const SizedBox(width: 8),
               Expanded(
@@ -62,7 +64,7 @@ class StarDistribution extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text('${percent.toStringAsFixed(0)}%'),
+              Text('${percent.faFixed(0)}٪'),
             ],
           ),
         );

@@ -3,17 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/utils/persian_digits.dart';
 import '../../data/models/user_model.dart';
 import '../../data/models/media_type.dart';
 import '../../data/models/user_data_models.dart';
 import '../../data/models/watch_status.dart';
 import '../../providers/media_providers.dart';
 import '../../providers/providers.dart';
+import '../../shared/widgets/add_to_lists_section.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/guest_gate.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/poster_image.dart';
 import '../../shared/widgets/review_tile.dart';
+import '../../shared/widgets/series_progress_bar.dart';
 import '../../shared/widgets/star_rating.dart';
 
 class SeriesDetailScreen extends ConsumerStatefulWidget {
@@ -34,16 +37,6 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
   void dispose() {
     _reviewController.dispose();
     super.dispose();
-  }
-
-  Color _progressColor(SeriesProgressColor color) {
-    return switch (color) {
-      SeriesProgressColor.grey => Colors.grey,
-      SeriesProgressColor.green => Colors.green,
-      SeriesProgressColor.purple => Colors.purple,
-      SeriesProgressColor.red => Colors.red,
-      SeriesProgressColor.yellow => Colors.yellow,
-    };
   }
 
   @override
@@ -81,6 +74,7 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
                   seriesId: series.id,
                   totalEpisodes: series.numberOfEpisodes ?? 0,
                   status: watchStatus?.status,
+                  seriesStatus: series.status,
                 );
           final reviews = userDataRepo.getReviewsForMedia(
             mediaId: series.id,
@@ -106,7 +100,7 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
                     progress: progress?.percent,
                     progressColor: progress == null
                         ? null
-                        : _progressColor(progress.color),
+                        : seriesProgressFillColor(progress.color),
                   ),
                 ),
               ),
@@ -118,20 +112,24 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
                     children: [
                       Text(series.name,
                           style: Theme.of(context).textTheme.headlineSmall),
-                      if (progress != null)
-                        Text(
-                          'پیشرفت تماشا: ${progress.percent.toStringAsFixed(0)}% (${progress.watchedCount}/${progress.totalCount})',
-                        ),
+                      if (progress != null) ...[
+                        const SizedBox(height: 12),
+                        SeriesProgressBar(info: progress, height: 8),
+                        const SizedBox(height: 12),
+                        const SeriesProgressLegend(),
+                      ],
                       Text(
-                        'امتیاز IMDb/TMDB: ${series.voteAverage?.toStringAsFixed(1) ?? '-'}',
+                        'امتیاز IMDb/TMDB: '
+                        '${series.voteAverage?.faFixed(1) ?? '-'}',
                       ),
                       if (series.firstAirDate != null)
-                        Text('شروع پخش: ${series.firstAirDate}'),
+                        Text('شروع پخش: ${series.firstAirDate!.fa}'),
                       if (series.lastAirDate != null)
-                        Text('پایان پخش: ${series.lastAirDate}'),
+                        Text('پایان پخش: ${series.lastAirDate!.fa}'),
                       if (series.status != null) Text('وضعیت: ${series.status}'),
                       Text(
-                        'فصل‌ها: ${series.numberOfSeasons ?? '-'} | قسمت‌ها: ${series.numberOfEpisodes ?? '-'}',
+                        'فصل‌ها: ${faText(series.numberOfSeasons ?? '-')} | '
+                        'قسمت‌ها: ${faText(series.numberOfEpisodes ?? '-')}',
                       ),
                       if (series.genres.isNotEmpty)
                         Text('ژانر: ${series.genres.map((g) => g.name).join('، ')}'),
@@ -163,7 +161,7 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
                           ),
                           title: Text(season.name),
                           subtitle: Text(
-                            '${season.episodeCount ?? 0} قسمت',
+                            '${(season.episodeCount ?? 0).fa} قسمت',
                           ),
                           trailing: const Icon(Icons.chevron_left),
                           onTap: () => context.push(
@@ -178,11 +176,15 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
                         const SizedBox(height: 8),
                         _buildWatchStatusSection(user.id, watchStatus?.status),
                         const SizedBox(height: 12),
-                        _buildWatchlistButtons(
-                          user.id,
-                          series.id,
-                          series.name,
-                          series.posterPath,
+                        AddToListsSection(
+                          userId: user.id,
+                          item: CustomListItem(
+                            mediaId: series.id,
+                            mediaType: MediaType.series,
+                            title: series.name,
+                            posterPath: series.posterPath,
+                          ),
+                          onChanged: () => setState(() {}),
                         ),
                         const SizedBox(height: 12),
                         const Text('امتیاز شما:'),
@@ -265,54 +267,6 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
           }).toList(),
         ),
       ],
-    );
-  }
-
-  Widget _buildWatchlistButtons(
-    String userId,
-    int mediaId,
-    String title,
-    String? posterPath,
-  ) {
-    final repo = ref.read(userDataRepositoryProvider);
-    final item = CustomListItem(
-      mediaId: mediaId,
-      mediaType: MediaType.series,
-      title: title,
-      posterPath: posterPath,
-    );
-
-    return Wrap(
-      spacing: 8,
-      children: WatchlistCategory.values.map((category) {
-        final isAdded = repo.isInWatchlist(
-          userId: userId,
-          mediaId: mediaId,
-          mediaType: MediaType.series,
-          category: category,
-        );
-        return FilterChip(
-          label: Text(category.label),
-          selected: isAdded,
-          onSelected: (_) async {
-            if (isAdded) {
-              await repo.removeFromWatchlist(
-                userId: userId,
-                mediaId: mediaId,
-                mediaType: MediaType.series,
-                category: category,
-              );
-            } else {
-              await repo.addToWatchlist(
-                userId: userId,
-                item: item,
-                category: category,
-              );
-            }
-            setState(() {});
-          },
-        );
-      }).toList(),
     );
   }
 

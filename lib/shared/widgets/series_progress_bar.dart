@@ -78,11 +78,11 @@ class SeriesProgressLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const items = [
+      (Colors.black, 'بی‌رنگ یا مشکی: هنوز قسمتی مشاهده نشده است'),
       (Color(0xFFF9A825), 'زرد: قسمت دیده‌نشده باقی مانده'),
       (Color(0xFF2E7D32), 'سبز: همه قسمت‌های فعلی دیده شده؛ سریال ادامه دارد'),
       (Color(0xFF7B1FA2), 'بنفش: سریال تمام شده و کامل دیده شده'),
       (Color(0xFFC62828), 'قرمز: تماشا متوقف شده و سریال تمام نشده'),
-      (Colors.black, 'مشکی: بخش دیده‌نشده نوار پیشرفت'),
     ];
 
     return Column(

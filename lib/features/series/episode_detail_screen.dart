@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/utils/persian_digits.dart';
 import '../../data/models/media_models.dart';
 import '../../data/models/user_data_models.dart';
 import '../../providers/media_providers.dart';
@@ -42,7 +43,9 @@ class _EpisodeDetailScreenState extends ConsumerState<EpisodeDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('فصل ${widget.seasonNumber} · قسمت ${widget.episodeNumber}'),
+        title: Text(
+          'فصل ${widget.seasonNumber.fa} · قسمت ${widget.episodeNumber.fa}',
+        ),
       ),
       body: episodesAsync.when(
         loading: () => const LoadingView(),
@@ -83,12 +86,13 @@ class _EpisodeDetailScreenState extends ConsumerState<EpisodeDetailScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'فصل ${episode.seasonNumber} · قسمت ${episode.episodeNumber}',
+                'فصل ${episode.seasonNumber.fa} · '
+                'قسمت ${episode.episodeNumber.fa}',
               ),
               if (episode.airDate != null)
-                Text('تاریخ انتشار: ${episode.airDate}'),
+                Text('تاریخ انتشار: ${episode.airDate!.fa}'),
               if (episode.runtime != null)
-                Text('مدت زمان: ${episode.runtime} دقیقه'),
+                Text('مدت زمان: ${episode.runtime!.fa} دقیقه'),
               const SizedBox(height: 8),
               Chip(
                 avatar: Icon(

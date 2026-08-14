@@ -6,6 +6,7 @@ import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/auth/welcome_screen.dart';
+import '../features/home/home_category_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/home/main_shell.dart';
 import '../features/lists/custom_list_detail_screen.dart';
@@ -19,6 +20,7 @@ import '../features/series/season_detail_screen.dart';
 import '../features/series/series_detail_screen.dart';
 import '../features/stats/stats_screen.dart';
 import '../features/watchlist/watchlist_screen.dart';
+import '../providers/media_providers.dart';
 import '../providers/providers.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -40,6 +42,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (authState.isLoading) return null;
 
       final user = authState.valueOrNull;
+      final pendingBiometric =
+          user == null && ref.read(authRepositoryProvider).isBiometricEnabled();
       final hardProtected = ['/profile/edit'];
       final needsAuth = hardProtected.any(location.startsWith);
 
@@ -47,14 +51,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/auth/login?redirect=${Uri.encodeComponent(state.uri.toString())}';
       }
 
-      // عضو لاگین‌شده: از welcome/auth به خانه
       if (user != null && (isWelcome || isAuthRoute)) {
         final redirect = state.uri.queryParameters['redirect'];
         if (redirect != null && redirect.isNotEmpty) return redirect;
         return '/home';
       }
 
-      // بدون لاگین و بدون انتخاب مهمان: به welcome
+      if (pendingBiometric && isWelcome) {
+        return '/auth/login';
+      }
+
       if (user == null && !guestSession && !isWelcome && !isAuthRoute) {
         return '/welcome';
       }
@@ -74,6 +80,21 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/home',
             builder: (context, state) => const HomeScreen(),
+            routes: [
+              GoRoute(
+                path: 'category/:category',
+                builder: (context, state) {
+                  final name = state.pathParameters['category']!;
+                  final category = HomeCategory.values.asNameMap()[name];
+                  if (category == null) {
+                    return const Scaffold(
+                      body: Center(child: Text('دسته‌بندی یافت نشد.')),
+                    );
+                  }
+                  return HomeCategoryScreen(category: category);
+                },
+              ),
+            ],
           ),
           GoRoute(
             path: '/search',

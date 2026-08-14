@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/persian_digits.dart';
 import '../../data/models/media_models.dart';
 import '../../data/models/search_params.dart';
 import '../../providers/media_providers.dart';
@@ -44,7 +45,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       _updateParams(
         (p) => p.copyWith(
           query: trimmed,
-          year: mode == SearchMode.year ? int.tryParse(trimmed) : null,
+          year: mode == SearchMode.year ? int.tryParse(trimmed.en) : null,
           clearYear: mode != SearchMode.year,
         ),
       );
@@ -58,7 +59,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       SearchMode.actor => 'نام بازیگر (انگلیسی بهتر است)...',
       SearchMode.director => 'نام کارگردان (انگلیسی بهتر است)...',
       SearchMode.genre => 'ژانر را از لیست انتخاب کنید',
-      SearchMode.year => 'سال انتشار (مثلاً 2020)',
+      SearchMode.year => 'سال انتشار (مثلاً ۲۰۲۰)',
     };
   }
 
@@ -131,7 +132,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     (p) => p.copyWith(
                       query: trimmed,
                       year: mode == SearchMode.year
-                          ? int.tryParse(trimmed)
+                          ? int.tryParse(trimmed.en)
                           : null,
                     ),
                   );
@@ -180,7 +181,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           params.mode == SearchMode.genre
               ? 'یک ژانر انتخاب کنید.'
               : params.mode == SearchMode.year
-                  ? 'سال را وارد کنید (مثلاً 2020).'
+                  ? 'سال را وارد کنید (مثلاً ۲۰۲۰).'
                   : 'حداقل ۲ حرف وارد کنید.',
         ),
       );

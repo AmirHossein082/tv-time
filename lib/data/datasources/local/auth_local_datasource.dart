@@ -88,11 +88,18 @@ class AuthLocalDataSource {
 
     if (rememberMe) {
       await _saveSession(user.id);
+    } else {
+      await _clearSession();
     }
     return user;
   }
 
   Future<void> logout() async {
+    await _clearSession();
+    await _prefs.setBool(_biometricEnabledKey, false);
+  }
+
+  Future<void> _clearSession() async {
     await _prefs.remove(_sessionUserIdKey);
     await _prefs.remove(_sessionExpiryKey);
     await _sessionBox.delete('current_user_id');
@@ -115,7 +122,25 @@ class AuthLocalDataSource {
   }
 
   Future<void> updateUser(AppUser user) async {
-    await _usersBox.put(user.id, jsonEncode(user.toJson()));
+    final normalizedEmail = user.email.trim().toLowerCase();
+    final normalizedUsername = user.username.trim().toLowerCase();
+    final others = _allUsers().where((existing) => existing.id != user.id);
+
+    if (others.any((existing) => existing.email == normalizedEmail)) {
+      throw AuthException('این ایمیل قبلاً ثبت شده است.');
+    }
+    if (others.any((existing) => existing.username == normalizedUsername)) {
+      throw AuthException('این نام کاربری قبلاً ثبت شده است.');
+    }
+
+    await _usersBox.put(
+      user.id,
+      jsonEncode(
+        user
+            .copyWith(email: normalizedEmail, username: normalizedUsername)
+            .toJson(),
+      ),
+    );
   }
 
   Future<PasswordResetOtp> requestPasswordResetCode(String email) async {

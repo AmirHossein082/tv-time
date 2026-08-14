@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/utils/persian_digits.dart';
 import '../../data/models/user_model.dart';
 import '../../data/models/media_type.dart';
 import '../../data/models/user_data_models.dart';
 import '../../data/models/watch_status.dart';
 import '../../providers/media_providers.dart';
 import '../../providers/providers.dart';
+import '../../shared/widgets/add_to_lists_section.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/guest_gate.dart';
 import '../../shared/widgets/loading_view.dart';
@@ -98,11 +100,14 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
                       if (movie.originalTitle != null)
                         Text('عنوان اصلی: ${movie.originalTitle}'),
                       const SizedBox(height: 8),
-                      Text('امتیاز IMDb/TMDB: ${movie.voteAverage?.toStringAsFixed(1) ?? '-'}'),
+                      Text(
+                        'امتیاز IMDb/TMDB: '
+                        '${movie.voteAverage?.faFixed(1) ?? '-'}',
+                      ),
                       if (movie.releaseDate != null)
-                        Text('سال انتشار: ${movie.releaseDate}'),
+                        Text('سال انتشار: ${movie.releaseDate!.fa}'),
                       if (movie.runtime != null)
-                        Text('مدت زمان: ${movie.runtime} دقیقه'),
+                        Text('مدت زمان: ${movie.runtime!.fa} دقیقه'),
                       if (movie.genres.isNotEmpty)
                         Text('ژانر: ${movie.genres.map((g) => g.name).join('، ')}'),
                       if (movie.countries.isNotEmpty)
@@ -137,8 +142,16 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
                         const SizedBox(height: 8),
                         _buildWatchStatusSection(user.id, watchStatus?.status),
                         const SizedBox(height: 12),
-                        _buildWatchlistButtons(user.id, movie.id, movie.title,
-                            movie.posterPath),
+                        AddToListsSection(
+                          userId: user.id,
+                          item: CustomListItem(
+                            mediaId: movie.id,
+                            mediaType: MediaType.movie,
+                            title: movie.title,
+                            posterPath: movie.posterPath,
+                          ),
+                          onChanged: () => setState(() {}),
+                        ),
                         const SizedBox(height: 12),
                         const Text('امتیاز شما:'),
                         StarRating(
@@ -211,54 +224,6 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
           }).toList(),
         ),
       ],
-    );
-  }
-
-  Widget _buildWatchlistButtons(
-    String userId,
-    int mediaId,
-    String title,
-    String? posterPath,
-  ) {
-    final repo = ref.read(userDataRepositoryProvider);
-    final item = CustomListItem(
-      mediaId: mediaId,
-      mediaType: MediaType.movie,
-      title: title,
-      posterPath: posterPath,
-    );
-
-    return Wrap(
-      spacing: 8,
-      children: WatchlistCategory.values.map((category) {
-        final isAdded = repo.isInWatchlist(
-          userId: userId,
-          mediaId: mediaId,
-          mediaType: MediaType.movie,
-          category: category,
-        );
-        return FilterChip(
-          label: Text(category.label),
-          selected: isAdded,
-          onSelected: (_) async {
-            if (isAdded) {
-              await repo.removeFromWatchlist(
-                userId: userId,
-                mediaId: mediaId,
-                mediaType: MediaType.movie,
-                category: category,
-              );
-            } else {
-              await repo.addToWatchlist(
-                userId: userId,
-                item: item,
-                category: category,
-              );
-            }
-            setState(() {});
-          },
-        );
-      }).toList(),
     );
   }
 

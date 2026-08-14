@@ -80,8 +80,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<AppUser?>> {
         rememberMe: rememberMe,
       );
       state = AsyncValue.data(user);
-    } catch (error, stackTrace) {
-      state = AsyncValue.error(error, stackTrace);
+    } catch (error) {
       rethrow;
     }
   }
@@ -106,8 +105,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<AppUser?>> {
         bio: bio,
       );
       state = AsyncValue.data(user);
-    } catch (error, stackTrace) {
-      state = AsyncValue.error(error, stackTrace);
+    } catch (error) {
       rethrow;
     }
   }

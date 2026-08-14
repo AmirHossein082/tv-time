@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/utils/persian_digits.dart';
 import '../../data/models/media_models.dart';
 import '../../data/models/media_type.dart';
 import 'poster_image.dart';
@@ -52,7 +53,7 @@ class MediaCard extends StatelessWidget {
             ),
             if (media.releaseYear != null)
               Text(
-                media.releaseYear!,
+                media.releaseYear!.fa,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(

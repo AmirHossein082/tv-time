@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/utils/persian_digits.dart';
 import '../../providers/providers.dart';
 import '../../shared/widgets/guest_gate.dart';
 
@@ -42,7 +43,7 @@ class _CustomListsScreenState extends ConsumerState<CustomListsScreen> {
                 final list = lists[index];
                 return ListTile(
                   title: Text(list.name),
-                  subtitle: Text('${list.items.length} اثر'),
+                  subtitle: Text('${list.items.length.fa} اثر'),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () async {

@@ -61,6 +61,20 @@ class _CustomListDetailScreenState extends ConsumerState<CustomListDetailScreen>
                         : '/series/${item.mediaId}';
                     context.push(path);
                   },
+                  trailing: IconButton(
+                    tooltip: 'حذف از فهرست',
+                    icon: const Icon(Icons.remove_circle_outline),
+                    onPressed: () async {
+                      await ref
+                          .read(userDataRepositoryProvider)
+                          .removeFromCustomList(
+                            listId: list.id,
+                            mediaId: item.mediaId,
+                            mediaType: item.mediaType,
+                          );
+                      setState(() {});
+                    },
+                  ),
                 );
               },
             ),

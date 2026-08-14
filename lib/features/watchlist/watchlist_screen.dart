@@ -38,15 +38,20 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
 
   Future<void> _createPersonalList(String userId) async {
     final name = await showCreatePersonalListDialog(context);
-    if (name == null || name.isEmpty) return;
+    if (!mounted || name == null || name.isEmpty) return;
 
     final list = await ref.read(userDataRepositoryProvider).createCustomList(
           userId: userId,
           name: name,
         );
-    bumpUserDataRevision(ref);
     if (!mounted) return;
-    context.push('/lists/${list.id}');
+
+    // بعد از بسته شدن کامل دیالوگ، بازسازی و ناوبری انجام شود
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      bumpUserDataRevision(ref);
+      context.push('/lists/${list.id}');
+    });
   }
 
   @override

@@ -25,13 +25,19 @@ class _CustomListDetailScreenState extends ConsumerState<CustomListDetailScreen>
       context,
       currentName: currentName,
     );
-    if (name == null || name.isEmpty || name == currentName) return;
+    if (!mounted || name == null || name.isEmpty || name == currentName) {
+      return;
+    }
 
     await ref.read(userDataRepositoryProvider).renameCustomList(
           listId: widget.listId,
           name: name,
         );
-    bumpUserDataRevision(ref);
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      bumpUserDataRevision(ref);
+    });
   }
 
   @override

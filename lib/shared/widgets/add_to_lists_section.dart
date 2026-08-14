@@ -122,7 +122,7 @@ class AddToListsSection extends ConsumerWidget {
 
   Future<void> _createList(BuildContext context, WidgetRef ref) async {
     final name = await showCreatePersonalListDialog(context);
-    if (name == null || name.isEmpty) return;
+    if (!context.mounted || name == null || name.isEmpty) return;
 
     final list = await ref.read(userDataRepositoryProvider).createCustomList(
           userId: userId,
@@ -132,14 +132,18 @@ class AddToListsSection extends ConsumerWidget {
           listId: list.id,
           item: item,
         );
-    bumpUserDataRevision(ref);
-    onChanged();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('فهرست «$name» ساخته شد و اثر به آن اضافه شد.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      bumpUserDataRevision(ref);
+      onChanged();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('فهرست «$name» ساخته شد و اثر به آن اضافه شد.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    });
   }
 }

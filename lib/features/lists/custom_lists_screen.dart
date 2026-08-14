@@ -17,20 +17,24 @@ class CustomListsScreen extends ConsumerStatefulWidget {
 class _CustomListsScreenState extends ConsumerState<CustomListsScreen> {
   Future<void> _createList(String userId) async {
     final name = await showCreatePersonalListDialog(context);
-    if (name == null || name.isEmpty) return;
+    if (!mounted || name == null || name.isEmpty) return;
 
     await ref.read(userDataRepositoryProvider).createCustomList(
           userId: userId,
           name: name,
         );
-    bumpUserDataRevision(ref);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('فهرست «$name» ساخته شد.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      bumpUserDataRevision(ref);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('فهرست «$name» ساخته شد.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    });
   }
 
   Future<void> _renameList(String listId, String currentName) async {
@@ -38,13 +42,19 @@ class _CustomListsScreenState extends ConsumerState<CustomListsScreen> {
       context,
       currentName: currentName,
     );
-    if (name == null || name.isEmpty || name == currentName) return;
+    if (!mounted || name == null || name.isEmpty || name == currentName) {
+      return;
+    }
 
     await ref.read(userDataRepositoryProvider).renameCustomList(
           listId: listId,
           name: name,
         );
-    bumpUserDataRevision(ref);
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      bumpUserDataRevision(ref);
+    });
   }
 
   Future<void> _deleteList(String listId, String listName) async {

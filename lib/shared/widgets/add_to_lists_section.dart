@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/user_data_models.dart';
 import '../../data/models/watch_status.dart';
 import '../../providers/providers.dart';
+import 'create_personal_list_dialog.dart';
 
 class AddToListsSection extends ConsumerWidget {
   const AddToListsSection({
@@ -19,6 +20,7 @@ class AddToListsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(userDataRevisionProvider);
     final repo = ref.watch(userDataRepositoryProvider);
     final customLists = repo.getCustomLists(userId);
 
@@ -58,6 +60,7 @@ class AddToListsSection extends ConsumerWidget {
                     category: category,
                   );
                 }
+                bumpUserDataRevision(ref);
                 onChanged();
               },
             );
@@ -80,7 +83,10 @@ class AddToListsSection extends ConsumerWidget {
           ],
         ),
         if (customLists.isEmpty)
-          const Text('هنوز فهرست شخصی نساخته‌اید.')
+          const Text(
+            'هنوز فهرست شخصی نساخته‌اید. با «فهرست جدید» بسازید '
+            '(مثلاً بهترین فیلم‌های اکشن).',
+          )
         else
           Wrap(
             spacing: 8,
@@ -104,6 +110,7 @@ class AddToListsSection extends ConsumerWidget {
                   } else {
                     await repo.addToCustomList(listId: list.id, item: item);
                   }
+                  bumpUserDataRevision(ref);
                   onChanged();
                 },
               );
@@ -114,38 +121,25 @@ class AddToListsSection extends ConsumerWidget {
   }
 
   Future<void> _createList(BuildContext context, WidgetRef ref) async {
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('ساخت فهرست شخصی'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'نام فهرست'),
-          onSubmitted: (value) =>
-              Navigator.pop(dialogContext, value.trim()),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('انصراف'),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('ایجاد'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
+    final name = await showCreatePersonalListDialog(context);
     if (name == null || name.isEmpty) return;
 
-    await ref.read(userDataRepositoryProvider).createCustomList(
+    final list = await ref.read(userDataRepositoryProvider).createCustomList(
           userId: userId,
           name: name,
         );
+    await ref.read(userDataRepositoryProvider).addToCustomList(
+          listId: list.id,
+          item: item,
+        );
+    bumpUserDataRevision(ref);
     onChanged();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('فهرست «$name» ساخته شد و اثر به آن اضافه شد.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 }

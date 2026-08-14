@@ -154,6 +154,17 @@ class UserDataLocalDataSource {
     await _customListsBox.delete(listId);
   }
 
+  Future<void> renameCustomList({
+    required String listId,
+    required String name,
+  }) async {
+    final list = _getCustomListById(listId);
+    if (list == null) return;
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    await saveCustomList(list.copyWith(name: trimmed));
+  }
+
   Future<void> addToCustomList({
     required String listId,
     required CustomListItem item,

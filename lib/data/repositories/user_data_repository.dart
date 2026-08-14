@@ -123,6 +123,12 @@ class UserDataRepository {
 
   Future<void> deleteCustomList(String listId) => _local.deleteCustomList(listId);
 
+  Future<void> renameCustomList({
+    required String listId,
+    required String name,
+  }) =>
+      _local.renameCustomList(listId: listId, name: name);
+
   Future<void> addToCustomList({
     required String listId,
     required CustomListItem item,

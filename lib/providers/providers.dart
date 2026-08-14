@@ -41,6 +41,14 @@ final userDataRepositoryProvider = Provider<UserDataRepository>((ref) {
   return UserDataRepository(ref.watch(userDataLocalDataSourceProvider));
 });
 
+/// بعد از هر تغییر در دادهٔ کاربر (فهرست، امتیاز و ...) افزایش می‌یابد
+/// تا صفحات وابسته دوباره ساخته شوند.
+final userDataRevisionProvider = StateProvider<int>((ref) => 0);
+
+void bumpUserDataRevision(WidgetRef ref) {
+  ref.read(userDataRevisionProvider.notifier).state++;
+}
+
 final authStateProvider =
     StateNotifierProvider<AuthNotifier, AsyncValue<AppUser?>>((ref) {
   return AuthNotifier(ref.watch(authRepositoryProvider));
